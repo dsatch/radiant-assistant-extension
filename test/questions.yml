@@ -1,0 +1,278 @@
+# Questions people ask about Radiant, with the right answers.
+#
+#   ask      as somebody would put it
+#   also     the same thing in other words
+#   section  the help that has to be found (the end of its name)
+#   has      words in that section which the answer rests on
+#   answer   what a right answer says
+#   wrong    what an answer from memory, or about old Radiant, tends to say
+#
+# questions_test.rb checks that the search finds each section, near the top
+# for `ask`, and that the words are in it. To see how an assistant does, put the
+# questions to it with and without a connection, and mark it against `answer`
+# and `wrong`.
+
+- ask: Why isn't my page showing in the menu?
+  also: "The new page I made isn't in the navigation"
+  section: A page isn't showing in the menu
+  has: [Published, "limit", "r:navigation"]
+  answer: Check that it's published, that it's below the page the menu lists, and how the layout makes the menu.
+  wrong: Clear the cache, or set it to Hidden and back.
+- ask: How do I add a new page?
+  also: "I need to create a page about our open day"
+  section: Adding a page
+  has: [Add Child, draft]
+  answer: Content, Pages, Add Child on the row of the page above. It starts as a draft, so publish it.
+  wrong: A New Page button for any place in the tree.
+- ask: How do I change the web address of a page?
+  also: "Can I rename a page's URL?"
+  section: Changing a page's address (the slug)
+  has: [More, stop working]
+  answer: Change the slug, under More. Addresses of pages below change too, and old links stop working.
+  wrong: Radiant redirects the old address.
+- ask: What is the difference between hidden and draft?
+  also: "Which status should I pick so visitors can't see it?"
+  section: "Publishing a page: what each status means"
+  has: [not even at its own address]
+  answer: Neither shows on the site. Hidden is not a way to leave a published page out of menus.
+  wrong: A hidden page can be opened by anyone with the link.
+- ask: How do I leave a page out of the menu but keep it on the site?
+  also: "I don't want the privacy policy listed in the navigation"
+  section: Leaving a page out of a menu
+  has: [unless_field, Hidden]
+  answer: Give it a field, and have the menu skip pages with that field. Keep it Published.
+  wrong: Set it to Hidden.
+- ask: Can I schedule a page to publish next Monday?
+  also: "Set a news item to go live on 1 March"
+  section: Scheduling a page to appear later
+  has: [Published On, home page]
+  answer: Give a published page a future Published On date. It appears after that, once somebody has opened the home page.
+  wrong: Choose the status Scheduled.
+- ask: My scheduled page hasn't appeared
+  also: "It's past the publish date but the scheduled page is still missing"
+  section: Scheduling a page to appear later
+  has: [opened the home page, time zone]
+  answer: It waits until somebody opens the home page after its date, in the site's time zone. Open the home page.
+  wrong: Set up a cron job or rake task.
+- ask: How do I move a page to a different section?
+  also: "Put the Events page under About instead"
+  section: Moving a page to a different section
+  has: [drag, addresses change]
+  answer: Drag it by its handle onto the new page. Addresses change.
+  wrong: Install the Copy Move extension.
+- ask: How can I change the order of the pages in my menu?
+  also: "The menu is in the wrong order"
+  section: Changing the order of pages
+  has: [position, "Child page order"]
+  answer: Drag pages, or use the arrows. The child page order setting has to be position.
+  wrong: Install the Reorder extension, or change the publishing dates.
+- ask: I deleted a page by mistake. Can I get it back?
+  also: "How do I undo removing a page?"
+  section: Deleting a page
+  has: [no undo]
+  answer: Not in Radiant. Only from a backup of the database.
+  wrong: There's a bin or a list of versions.
+- ask: Can I see what a page looks like before I publish it?
+  also: "Is there a preview?"
+  section: Previewing a page before publishing
+  has: [Preview, without saving]
+  answer: Press Preview on the edit screen.
+  wrong: Preview needs an extension.
+- ask: How do I add a sidebar to one page?
+  also: "Where do I add another tab to a page for the right hand column?"
+  section: Adding a part to a page, such as a sidebar
+  has: ["+", Add Part, layout]
+  answer: Add a part called sidebar with the plus beside the tabs. The layout has to ask for that part.
+  wrong: It shows by itself once added.
+- ask: How do I delete a page part?
+  also: "Remove a tab I added to a page"
+  section: Removing a part from a page
+  has: [no button]
+  answer: The editor has no button for it at present. Empty the part, or ask a developer.
+  wrong: Press the minus beside the tabs.
+- ask: How do I show the same sidebar on every page?
+  also: "All pages should have the right column from the home page"
+  section: Using one sidebar on many pages
+  has: ['inherit="true"']
+  answer: Put it on the page at the top and use inherit="true" in the layout.
+  wrong: Copy it into every page.
+- ask: How do I set the description for Google?
+  also: "Where do I fill in keywords for search engines?"
+  section: "Fields: keywords, description and your own"
+  has: [More, Description]
+  answer: Fill in the Description field under More. The layout has to put it in a meta tag.
+  wrong: Use r:meta.
+- ask: How do I make my own 404 page?
+  also: "What do visitors see at a wrong address, and can I change it?"
+  section: Making a "page not found" page (404)
+  has: [File Not Found, "r:attempted_url"]
+  answer: A published page below the home page, with the page type File Not Found.
+  wrong: Edit public/404.html.
+- ask: Somebody else changed the page while I was editing. What now?
+  also: "It says the page has been modified since it was last loaded"
+  section: Two people editing the same page
+  has: [second person, no history]
+  answer: The second save is refused. Copy your text, open the page again and put it in.
+  wrong: Radiant joins the two together, or keeps both versions.
+- ask: How do I make a new layout?
+  also: "Can I design my own page template?"
+  section: Making a layout
+  has: [New Layout, "<r:content />"]
+  answer: Design, Layouts, New Layout, as a designer or administrator. It needs r:content.
+  wrong: Put a file in app/views/layouts.
+- ask: Which layout does my page use if I don't choose one?
+  also: "What does inherit mean under Layout?"
+  section: Choosing a page's layout
+  has: ["<inherit>", page above]
+  answer: The layout of the page above, and so on up.
+  wrong: The layout called Normal or Default.
+- ask: How do I put the same footer text on every page?
+  also: "I want one phone number that updates everywhere it's used"
+  section: Text used in many places (snippets)
+  has: ["r:snippet", Snippets extension]
+  answer: A snippet, if the site has the extension, or the layout itself.
+  wrong: Snippets are part of Radiant.
+- ask: Where do I change the CSS stylesheet?
+  also: "How can I change the colours and fonts of the site?"
+  section: Stylesheets and JavaScript
+  has: [Design, Sheets extension]
+  answer: Design, Stylesheets, with the Sheets extension. Otherwise it's a file on the server.
+  wrong: public/stylesheets.
+- ask: How do I upload a picture?
+  also: "Where do I put a PDF for people to download?"
+  section: Pictures and other files
+  has: [Assets, Clipped extension]
+  answer: The Assets tab, or the page's edit screen, with the Clipped extension.
+  wrong: Radiant has uploads built in, or use Paperclip.
+- ask: How do I make a navigation menu?
+  also: "Write me a menu for the top of the site"
+  section: A menu of the top pages
+  has: ["r:children:each", "r:if_ancestor_or_self"]
+  answer: r:find path="/" with r:children:each and r:link inside, in the layout.
+  wrong: Use url in place of path.
+- ask: How do I make a dropdown menu?
+  also: "Submenus under each menu item"
+  section: A menu with two levels (drop-down)
+  has: ["r:if_children", stylesheet]
+  answer: A list in a list with r:children:each. The stylesheet opens and closes it.
+  wrong: Radiant makes the drop-down itself.
+- ask: How do I show the latest news on the home page?
+  also: "List the five most recent articles"
+  section: "The latest news: listing the newest pages of a section"
+  has: ['by="published_at"', 'order="desc"', "limit"]
+  answer: r:find to the news page, then r:children:each by published_at, order desc, with a limit.
+  wrong: r:children:each without r:find.
+- ask: How do I add breadcrumbs?
+  also: "Show the trail of parent pages at the top"
+  section: "Breadcrumbs: showing where a page is in the site"
+  has: ["r:breadcrumbs", separator]
+  answer: r:breadcrumbs, with a separator if wanted.
+  wrong: An extension is needed.
+- ask: How do I show the date as 5 January 2027?
+  also: "Change the date format on news items"
+  section: Showing a date, and changing how it looks
+  has: ["%-d %B %Y"]
+  answer: r:date with format="%-d %B %Y".
+  wrong: Another date format, such as DD MMMM YYYY.
+- ask: How can I make an RSS feed?
+  also: "Let people subscribe to our news with a feed reader"
+  section: An RSS feed of the news
+  has: ["application/rss+xml", "%a, %d %b %Y", "Site domain"]
+  answer: A layout with the feed's content type and tags, and a page with the slug feed.xml that uses it.
+  wrong: r:rfc1123_date and r:url.
+- ask: How do I make a sitemap for Google?
+  also: "Submit our pages to search engines with sitemap.xml"
+  section: A sitemap page
+  has: ["sitemap.xml", "application/xml"]
+  answer: A layout with the content type application/xml, and a page with the slug sitemap.xml.
+  wrong: Radiant makes one by itself.
+- ask: My list is too long, can I split it over several pages?
+  also: "Pagination for a long list of articles"
+  section: Splitting a long list over several pages
+  has: ['paginated="true"', per_page]
+  answer: paginated="true" and per_page on r:children:each.
+  wrong: The paginate extension is needed.
+- ask: How do I make a contact form?
+  also: "I want visitors to send us a message from the website"
+  section: A contact form
+  has: [Mailer extension]
+  answer: With the Mailer extension. Radiant has no forms that send email.
+  wrong: Radiant has contact forms built in.
+- ask: How do I show something only to members?
+  also: "Hide a paragraph from people who aren't logged in"
+  section: Showing something only to people who are signed in, or to members
+  has: [Reader extension, limit the page itself]
+  answer: With the Reader extension's tags. For something private, limit the page itself.
+  wrong: Use the Hidden status, or admin logins.
+- ask: I changed a page but the site still shows the old one
+  also: "I saved but nothing is different on the website"
+  section: A change isn't showing on the site
+  has: [Five minutes, Shift]
+  answer: Pages may be kept for five minutes. Reload with Shift, and check that it was saved.
+  wrong: Clear Radiant's cache, or delete tmp/cache.
+- ask: How do I clear the cache?
+  also: "Where is the button to empty the cache?"
+  section: A change isn't showing on the site
+  has: [no button to clear a cache, five minutes]
+  answer: There's nothing to clear in Radiant 8. Browsers keep a page for five minutes.
+  wrong: Radiant::Cache.clear, or the button on the layouts page.
+- ask: My page says undefined tag
+  also: "What does \"undefined tag\" mean?"
+  section: The page shows "undefined tag" or another error in bold
+  has: [misspelt, extension that isn't installed]
+  answer: The site has no such tag. It's misspelt or needs an extension.
+  wrong: Restart the server.
+- ask: All the text on my page has vanished after I added a tag
+  also: "end tag not found for start tag"
+  section: The page shows "undefined tag" or another error in bold
+  has: [never closed, still there in the editor]
+  answer: A tag isn't closed. The text is still in the editor. Close the tag.
+  wrong: The text is lost.
+- ask: "Why does my page show # and * instead of headings?"
+  also: "My paragraphs are all joined together"
+  section: "The page's text runs together, or shows # and * characters"
+  has: [text filter, Markdown]
+  answer: The part's text filter isn't Markdown, or the site has no Markdown extension.
+  wrong: Radiant comes with Markdown and Textile.
+- ask: Why can't I see the Layouts menu?
+  also: "What can an editor do compared with an administrator?"
+  section: What each role can do
+  has: [Designer, Administrator]
+  answer: It needs the designer or administrator role. An administrator can give it.
+  wrong: Layouts is turned off in the settings.
+- ask: How do I let someone else edit the site?
+  also: "Give our new secretary a login"
+  section: Adding somebody who can edit the site
+  has: [New User]
+  answer: An administrator adds a user under Settings, Users. An editor can change every page.
+  wrong: Radiant emails them an invitation.
+- ask: I ticked Designer for a user but it doesn't save
+  also: "How do I make a user a designer?"
+  section: Making somebody a designer, or taking it away
+  has: [isn't saved]
+  answer: That's a known fault at present. A developer can change it, or add the person again.
+  wrong: Tick Admin as well.
+- ask: I forgot my password to the admin
+  also: "Our administrator lost her password"
+  section: Somebody has forgotten their password
+  has: [Users, no "forgot my password"]
+  answer: Another administrator sets a new one. There's no link to reset it yourself.
+  wrong: Use the forgotten password link.
+- ask: How do I install an extension?
+  also: "We want to add a new extension"
+  section: Adding an extension to a site
+  has: [Gemfile, bundle install]
+  answer: A developer adds the gem to the Gemfile, runs bundle install and its migrations, and restarts.
+  wrong: script/extension install, or vendor/extensions.
+- ask: Can I use an extension from the old Radiant registry?
+  also: "Will radiant-tags-extension from 2010 work here?"
+  section: Adding an extension to a site
+  has: [doesn't work in Radiant 8]
+  answer: No. It has to be rewritten for Radiant 8.
+  wrong: Copy it into vendor/extensions.
+- ask: What should I use instead of r:url?
+  also: "Is r:rfc1123_date still right?"
+  section: Old tags and what to use now
+  has: ["<r:path />"]
+  answer: r:path. The old one still works for now.
+  wrong: r:url is the right one.

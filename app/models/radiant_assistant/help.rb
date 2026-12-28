@@ -3,12 +3,15 @@ module RadiantAssistant
   # extension's docs/manual.md (or its README.md), the guides extensions add,
   # and Radiant's help for each tag. Searched a section at a time.
   class Help
-    Section = Data.define(:source, :heading, :text, :readme) do
-      def initialize(readme: false, **) = super
+    Section = Data.define(:source, :heading, :text, :readme, :also) do
+      def initialize(readme: false, also: "", **) = super
       def id = "#{source}: #{heading}"
     end
 
-    COMMON_WORDS = %w[a an and are be can do does for from get how i in is it me my of on only or something that the they this to what when where which why with you].to_set.freeze
+    GUIDE = "Radiant guide"
+    # Other words people use for a section, under its heading in the file.
+    ALSO = /^<!-- also: (.*?) -->\n?/
+    COMMON_WORDS = %w[a about after all an and any are as at be been but by can could did do does else every for from get got had has have how if i in into is it its me my no not now of on one only or our out please same should so some something still than that the their them then there they this to use used want was were what when where which while who why will with would you your].to_set.freeze
 
     class << self
       def sections = manuals.flat_map { |title, path| read(title, path) } + tag_sections
@@ -19,7 +22,7 @@ module RadiantAssistant
       # developers, so a manual comes before it.
       def search(words, limit: 6)
         wanted = terms(words)
-        all = sections.map { |section| [section, section.id.downcase, section.text.downcase] }
+        all = sections.map { |section| [section, "#{section.id} #{section.also}".downcase, section.text.downcase] }
         return [] if wanted.empty? || all.empty?
 
         # From the start of a word, so that eat isn't found in created.
@@ -27,10 +30,14 @@ module RadiantAssistant
         rarity = starts.transform_values do |start|
           Math.log(1 + (all.size / (1.0 + all.count { |_, heading, text| heading.match?(start) || text.match?(start) })))
         end
+        # A word that's nowhere in the help shouldn't count against a section.
+        known = wanted.select { |term| all.any? { |_, heading, text| heading.match?(starts[term]) || text.match?(starts[term]) } }
+        return [] if known.empty?
+
         usual = [all.sum { _3.length } / all.size, 1].max
         found = all.filter_map do |section, heading, text|
-          here = wanted.select { |term| heading.match?(starts[term]) || text.match?(starts[term]) }
-          next if here.size * 2 < wanted.size
+          here = known.select { |term| heading.match?(starts[term]) || text.match?(starts[term]) }
+          next if here.size * 3 < known.size
 
           name = section.heading.downcase.delete_prefix("r:")
           score = here.sum do |term|
@@ -42,11 +49,18 @@ module RadiantAssistant
         found.sort_by.with_index { |(score, _), index| [-score, index] }.first(limit).map(&:last)
       end
 
-      def find(id) = sections.find { _1.id.casecmp?(id.to_s.strip) }
+      # By its id, or by its heading alone.
+      def find(id)
+        wanted = id.to_s.strip
+        sections.find { _1.id.casecmp?(wanted) } || sections.find { _1.heading.split(" > ").last.casecmp?(wanted) }
+      end
+
+      # What this extension's own guide covers.
+      def guide_headings = sections.select { _1.source == GUIDE }.map { _1.heading.split(" > ").last }
 
       # Where the help is, by title. An extension without either file has none.
       def manuals
-        own = Dir[Engine.root.join("guide/*.md")].sort.reject { File.basename(_1) == "briefing.md" }.map { ["Radiant guide", _1] }
+        own = Dir[Engine.root.join("guide/*.md")].sort.reject { File.basename(_1) == "briefing.md" }.map { [GUIDE, _1] }
         extensions = ::Radiant::Extension.extensions.filter_map do |extension|
           path = %w[docs/manual.md README.md].map { extension.root.join(_1) }.find(&:file?)
           [extension.extension_name, path.to_s] if path
@@ -58,7 +72,15 @@ module RadiantAssistant
 
       def terms(words)
         words.to_s.downcase.gsub(/n['’]t\b|['’]\w+/, "").scan(/[[:alnum:]:_]+/).reject { COMMON_WORDS.include?(_1) || _1.length < 2 }
-          .map { _1.include?(":") || _1.length < 5 ? _1 : _1.sub(/(?<=...)(ing|ed|s)\z/, "") }.uniq.first(12)
+          .map { stem(_1) }.uniq.first(12)
+      end
+
+      # The start that a word's forms share, so that deleted finds deleting.
+      def stem(word)
+        return word if word.include?(":") || word.length < 4 || word == "news"
+        return word.sub(/(?<=[^sui])s\z/, "") if word.length == 4
+
+        word.sub(/(?<=...)(ing|ed|es|e|s)\z/, "").sub(/(?<=..)([bdgmnprt])\1\z/, '\1')
       end
 
       def tag_sections
@@ -81,7 +103,9 @@ module RadiantAssistant
         trail, lines, sections, code = [], [], [], false
         finish = lambda do
           text = lines.join.strip
-          sections << Section.new(source: title, heading: trail.compact.join(" > ").presence || title, text: text, readme: readme) unless text.empty?
+          also = text[ALSO, 1].to_s
+          text = text.sub(ALSO, "").strip
+          sections << Section.new(source: title, heading: trail.compact.join(" > ").presence || title, text: text, readme: readme, also: also) unless text.empty?
           lines = []
         end
         markdown.each_line do |line|

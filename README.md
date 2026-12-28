@@ -26,8 +26,8 @@ A connection ends when it's removed on that page, when its owner's login is remo
 
 | Lookup | What comes back |
 |---|---|
-| Site summary | Radiant's version, the extensions, page types and text filters |
-| Search the help | Passages from each extension's manual, and the help for every tag |
+| Site summary | Radiant's version, the extensions, page types and text filters, and what the guide covers |
+| Search the help | Passages from the Radiant 8 guide and each extension's manual, and the help for every tag |
 | Tag help | One tag's help, or the list of tags |
 | Check some tags | Whether tags exist here and are closed properly |
 | Page tree | Titles, addresses, statuses, page types and layouts |
@@ -76,7 +76,15 @@ An extension's `docs/manual.md`, or its `README.md`, is searched without doing a
 - **`safe_settings`** shows values to administrators. Give `roles: []` for everybody with an admin login.
 - **`RadiantAssistant::TagCheck.problems(text)`** checks tags anywhere, and **`RadiantAssistant::PageText.version(page)`** changes whenever what's written on a page does.
 
-What an assistant is told when it connects is in `guide/briefing.md`.
+What an assistant is told when it connects is in `guide/briefing.md`. Keep it under 2,000 characters, as some programs cut off longer ones.
+
+## The guide
+
+The rest of `guide/` is a guide to Radiant 8, written for this and read a section at a time. Under each heading, `<!-- also: ... -->` lists other words people use for the same thing. The search uses them, and nobody sees them. An extension's manual can have them too.
+
+The tests run the guide's examples and check the tags it names. They also fail when Radiant fixes a fault that the guide works around, so the guide can be put right.
+
+`test/questions.yml` has 44 questions with the right answers. The tests check that a search finds each answer. How well an assistant uses them has to be tried by putting the questions to one, with and without a connection, and marking what it says.
 
 ## Tests
 

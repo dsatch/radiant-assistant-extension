@@ -166,7 +166,7 @@ class LookupsTest < ActiveSupport::TestCase
       RadiantAssistant.add("Trial") { |assistant| %w[README.md manual.md].each { assistant.manual(_1, File.join(folder, _1)) } }
       found = RadiantAssistant::Help.search("Why don't weka eat snails?").map(&:id)
       assert_equal "manual.md: Birds", found[0]
-      assert_equal "manual.md: Everything", found.last
+      assert_operator found.index("README.md: Birds"), :<, found.index("manual.md: Everything")
     end
   ensure
     RadiantAssistant.contributions.delete("Trial")

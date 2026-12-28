@@ -12,13 +12,13 @@ module RadiantAssistant
     def register
       RadiantAssistant.add("Assistant") do |assistant|
         assistant.lookup("describe_site", title: "Site summary",
-          description: "What this site runs: Radiant's version, the extensions installed, page types, text filters, and what the " \
-                       "person you're helping may do. A good first lookup.") { |_, context| describe_site(context) }
+          description: "What this site runs: Radiant's version, the extensions installed, page types, text filters, the " \
+                       "sections of the Radiant guide, and what the person you're helping may do. Look here first.") { |_, context| describe_site(context) }
 
         assistant.lookup("search_help", title: "Search the help",
           description: "Searches the guides and manuals for Radiant and this site's extensions, and the help for every tag. Give a few " \
-                       "plain words, or the id of a section from an earlier search to read all of it.",
-          input: { words: TEXT, section: TEXT.merge(description: "A section's id, to read it in full") }) { |input, context| search_help(input, context) }
+                       "plain words. Or give a section, by its id from an earlier search or its name in the site summary, to read all of it.",
+          input: { words: TEXT, section: TEXT.merge(description: "A section's id or name, to read it in full") }) { |input, context| search_help(input, context) }
 
         assistant.lookup("tag_help", title: "Tag help",
           description: "The help for one Radius tag, such as children:each, or without a name, the list of this site's tags. Some tags " \
@@ -90,6 +90,7 @@ module RadiantAssistant
         end,
         page_types: types.map { |type| { name: type.display_name, about: type.description.to_s.squish.truncate(200).presence }.compact },
         text_filters: ::TextFilter.descendants_names,
+        guide_sections: Help.guide_headings,
         pages: context.pages.count,
         unpublished_and_private_pages: context.pages.everything? ? "included" : "left out",
         you_are_helping: { may_edit_layouts: context.role?(:designer, :admin), administrator: context.role?(:admin) }
@@ -98,7 +99,7 @@ module RadiantAssistant
 
     def search_help(input, context)
       if input[:section].present?
-        section = Help.find(input[:section]) or context.refuse("There's no section with that id. Search for it with words.")
+        section = Help.find(input[:section]) or context.refuse("There's no section called that. Search for it with words.")
         return { id: section.id, text: section.text.first(LONGEST_TEXT) }
       end
       context.refuse("Give some words to search for.") if input[:words].blank?
