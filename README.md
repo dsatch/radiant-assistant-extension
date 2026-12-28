@@ -6,7 +6,7 @@ The site runs no AI itself and pays for none.
 
 This is for Radiant on Rails 8. The gem is `radiant_assistant`.
 
-**Connecting by signing in is built, and hasn't yet been tried with the real Claude and ChatGPT apps.** The tests follow what Anthropic and OpenAI published in December 2026.
+**Further testing will take place before this is ready for general use.** So far, Claude has answered questions about a made-up site through a connection made with a key. Signing in from the Claude app hasn't been tested all the way through, and ChatGPT hasn't been tested at all.
 
 ## Installing
 
