@@ -21,7 +21,7 @@ To let someone edit the site, an administrator opens **Settings → Users** and 
 ## Making somebody a designer, or taking it away
 <!-- also: role user permission tick promote admin -->
 
-Tick **Designer** when you add the person. At present, a change to that box on an existing user isn't saved. A developer can change it, or an administrator can add the person again with a new username. The **Admin** box does save. You can't take the administrator's role from yourself.
+Tick **Designer** when you add the person. At present, a change to that box on an existing user isn't saved. A developer can change it, or an administrator can add the person again with a new username. The **Admin** box does save. Don't untick **Admin** on your own login: at present Radiant doesn't stop you, and another administrator would have to give it back.
 
 ## Somebody has forgotten their password
 <!-- also: reset lost forgot locked sign in -->

@@ -163,6 +163,14 @@ class GuideTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a new page can be scheduled" do
+    post "/admin/login", params: { username_or_email: user("dana").login, password: AssistantTests::PASSWORD }
+    get "/admin/pages/#{@home.id}/children/new"
+    assert_select "input[name='page[published_at]']"
+    post "/admin/pages", params: { page: { title: "Soon", slug: "soon", breadcrumb: "Soon", parent_id: @home.id, status_id: "100", published_at: 3.days.from_now.strftime("%B %-d, %Y") } }
+    assert_equal "Scheduled", Page.find_by!(slug: "soon").status.name
+  end
+
   # Faults in Radiant that the guide works around. When one of these fails,
   # Radiant has been fixed, and the guide should change.
   test "what doesn't work in Radiant yet" do
@@ -171,6 +179,9 @@ class GuideTest < ActionDispatch::IntegrationTest
     put "/admin/users/#{dana.id}", params: { user: { designer: "1" } }
     assert_not dana.reload.designer, "guide: Making somebody a designer, or taking it away"
     assert_not CGI.respond_to?(:rfc1123_date), "guide: An RSS feed of the news" if RUBY_VERSION >= "4"
+    administrator = User.find_by!(login: "admin")
+    put "/admin/users/#{administrator.id}", params: { user: { admin: "0" } }
+    assert_not administrator.reload.admin, "guide: Making somebody a designer, or taking it away"
     get "/admin/pages/#{@about.id}/edit"
     assert_not_includes response.body, "removeCurrent", "guide: Removing a part from a page"
     get "/admin/logout"

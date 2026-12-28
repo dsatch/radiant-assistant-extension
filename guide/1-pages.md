@@ -49,14 +49,14 @@ A published page below a draft or hidden page still works at its own address. To
 
 A published page whose **Published On** date is in the future becomes Scheduled. It appears after that date begins, in the site's time zone, once somebody has opened the home page. Until then its address gives "page not found".
 
-The **Published On** box shows only when you edit a page that's already published or scheduled. So for a new page: save it as Published, then open it again, change the date and save. Visitors could see it in between. To avoid that, prepare it with only a line of text, or ask whether the site has the Scheduler extension.
+To schedule a page, set its status to **Published**, type a future date in **Published On** beside it, such as `January 5, 2027`, and save. This works for a new page too. A date on a draft does nothing until the page is published.
 
 With the Scheduler extension, a page has **Appears on** and **Expires on** dates under **More**. These work from the start and can also take a page down on a day.
 
 ## Changing a page's date
 <!-- also: published backdate day -->
 
-Open a published page and change **Published On**, next to the status. Write the date like `January 5, 2027`. `<r:date />` shows this date, and lists of news are often sorted by it.
+Open the page and change **Published On**, next to the status. Write the date like `January 5, 2027`. `<r:date />` shows this date, and lists of news are often sorted by it.
 
 ## Moving a page to a different section
 <!-- also: parent put under relocate tree -->
