@@ -1,0 +1,120 @@
+<% words = "radiant_assistant" %>
+<% @page_title = t("#{words}.title") + " - " + default_page_title %>
+<% on = RadiantAssistant.on? %>
+
+<style>
+  .assistant fieldset { margin: 1.5em 0; padding: 0.5em 1.2em 1em; border: 1px solid #ccc; }
+  .assistant legend { font-weight: bold; padding: 0 0.4em; }
+  .assistant h2 { margin: 1.5em 0 0.5em; font-size: 1.2em; font-weight: bold; }
+  .assistant p { max-width: 48em; line-height: 1.5; }
+  .assistant pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f4f4; color: #222; padding: 0.8em; user-select: all; }
+  .assistant label.tick { display: block; margin: 0.6em 0; }
+  .assistant .hint { color: #555; }
+  .assistant .made { border-color: #4a7d2c; }
+  .assistant .scroll { overflow-x: auto; }
+</style>
+
+<div class="assistant">
+  <h1><%= t("#{words}.title") %></h1>
+  <p><%= t("#{words}.about") %></p>
+
+  <% if @made %>
+    <fieldset class="made" id="made">
+      <legend><%= t("#{words}.made", name: @made.name) %></legend>
+      <p><strong><%= t("#{words}.once") %></strong></p>
+      <p><%= t("#{words}.address") %></p>
+      <pre><%= assistant_endpoint_url %></pre>
+      <p><%= t("#{words}.token") %></p>
+      <pre id="token"><%= @made.token %></pre>
+      <p><%= t("#{words}.claude_code") %></p>
+      <pre>claude mcp add --transport http radiant <%= assistant_endpoint_url %> --header "Authorization: Bearer <%= @made.token %>"</pre>
+    </fieldset>
+  <% end %>
+
+  <% if current_user.admin? %>
+    <%= form_with url: admin_assistant_path, method: :patch, id: "assistant_settings" do |form| %>
+      <fieldset>
+        <legend><%= t("#{words}.settings") %></legend>
+        <% { RadiantAssistant::ON => on, RadiantAssistant::READ_PRIVATE_PAGES => RadiantAssistant.read_private_pages? }.each do |key, value| %>
+          <% name = key.delete_prefix("assistant.").delete_suffix("?") %>
+          <label class="tick">
+            <%= hidden_field_tag "settings[#{key}]", "0", id: nil %>
+            <%= check_box_tag "settings[#{key}]", "1", value, id: "setting_#{name}" %>
+            <%= t("#{words}.#{name}") %>
+          </label>
+          <p class="hint"><%= t("#{words}.#{name}_hint") %></p>
+        <% end %>
+        <p class="buttons"><%= form.submit t("#{words}.save"), class: "button" %></p>
+      </fieldset>
+    <% end %>
+  <% end %>
+
+  <% if on %>
+    <%= form_with url: admin_assistant_connections_path, id: "new_connection", data: { turbo: false } do |form| %>
+      <fieldset>
+        <legend><%= t("#{words}.connect") %></legend>
+        <p><%= t("#{words}.connect_about") %></p>
+        <p>
+          <%= label_tag :name, t("#{words}.name") %>
+          <%= text_field_tag :name, nil, class: "textbox", size: 40, maxlength: 60, required: true, placeholder: t("#{words}.name_example") %>
+        </p>
+        <% if RadiantAssistant.suggestions? %>
+          <label class="tick"><%= check_box_tag :can_suggest, "1", false %> <%= t("#{words}.can_suggest") %></label>
+        <% end %>
+        <p class="hint"><%= t("#{words}.sent_to_ai") %></p>
+        <p class="buttons"><%= form.submit t("#{words}.connect_button"), class: "button" %></p>
+      </fieldset>
+    <% end %>
+  <% elsif !current_user.admin? %>
+    <p id="assistant_off"><strong><%= t("#{words}.off") %></strong></p>
+  <% end %>
+
+  <h2><%= t(current_user.admin? ? "#{words}.connections" : "#{words}.your_connections") %></h2>
+  <% if @connections.empty? %>
+    <p class="empty"><%= t("#{words}.no_connections") %></p>
+  <% else %>
+    <div class="scroll">
+      <table class="index" id="connections">
+        <thead>
+          <tr>
+            <th><%= t("#{words}.name_heading") %></th><th><%= t("#{words}.person") %></th><th><%= t("#{words}.permission") %></th>
+            <th><%= t("#{words}.last_used") %></th><th><%= t("modify") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @connections.each do |connection| %>
+            <tr id="connection_<%= connection.id %>">
+              <td class="name"><%= connection.name %></td>
+              <td><%= connection.user.name %></td>
+              <td><%= t(connection.can_suggest? ? "#{words}.look_up_and_suggest" : "#{words}.look_up_only") %></td>
+              <td><%= connection.last_used_at ? l(connection.last_used_at.in_time_zone, format: "%-d %b %Y, %H:%M") : t("#{words}.never") %></td>
+              <td><%= button_to t("remove"), admin_assistant_connection_path(connection), method: :delete,
+                        form: { data: { turbo_confirm: t("#{words}.remove_confirm", name: connection.name) } } %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <h2><%= t("#{words}.looked_up") %></h2>
+  <p class="hint"><%= t("#{words}.looked_up_about") %></p>
+  <% if @uses.empty? %>
+    <p class="empty"><%= t("#{words}.nothing_yet") %></p>
+  <% else %>
+    <div class="scroll">
+      <table class="index" id="uses">
+        <thead><tr><th><%= t("#{words}.when") %></th><th><%= t("#{words}.by") %></th><th><%= t("#{words}.what") %></th></tr></thead>
+        <tbody>
+          <% @uses.each do |use| %>
+            <tr>
+              <td><%= l(use.created_at.in_time_zone, format: "%-d %b %Y, %H:%M") %></td>
+              <td><%= use.connection_name %></td>
+              <td><%= [use.title, use.subject].compact.join(": ") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>
