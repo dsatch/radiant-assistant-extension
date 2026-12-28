@@ -24,7 +24,7 @@ For Claude Code, run this and then type `/mcp`:
 
     claude mcp add --transport http radiant https://example.org/admin/assistant/mcp
 
-Claude and ChatGPT connect from their own servers, so the site has to be on the internet, with https. If it's behind a firewall or a service that blocks automated visitors, let them reach `/admin/assistant/` and `/.well-known/`. OpenAI's help says custom servers are for ChatGPT's Business, Enterprise and Edu plans.
+Claude and ChatGPT connect from their own servers, so the site has to be on the internet, with https. If it's behind a firewall or a service that blocks automated visitors, let them reach `/admin/assistant/` and `/.well-known/`. With Cloudflare, its "Block AI bots" setting stops Claude: the person can log in and press **Allow**, but Claude then says it couldn't connect. Addresses ending in trycloudflare.com block Claude too. OpenAI's help says custom servers are for ChatGPT's Business, Enterprise and Edu plans.
 
 **With a key instead.** For a program that can't sign in, name a connection under **Or connect with a key**. The page shows the key once. Anybody with the key can use the connection, so don't put one in an account that others share.
 
