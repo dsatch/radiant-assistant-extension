@@ -16,6 +16,7 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "radiant"
   spec.add_dependency "mcp", "~> 1.15"
+  spec.add_dependency "doorkeeper", "~> 6.0"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db,guide}/**/*", "lib/**/*", "README.md", "LICENSE"]

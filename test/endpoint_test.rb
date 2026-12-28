@@ -86,7 +86,7 @@ class EndpointTest < ActionDispatch::IntegrationTest
     [nil, "wrong", @connection.token_digest].each do |token|
       rpc("tools/list", token: token)
       assert_response :unauthorized
-      assert_equal "Bearer", response.headers["WWW-Authenticate"]
+      assert_match(/\ABearer /, response.headers["WWW-Authenticate"])
     end
     @connection.destroy
     rpc("tools/list")

@@ -11,7 +11,11 @@ module RadiantAssistant
       def show = overview
 
       def update
-        Settings.save(params.fetch(:settings, {}).permit(*Settings::NOTES.keys).to_h)
+        wrong = Settings.save(params.fetch(:settings, {}).permit(*Settings::NOTES.keys, SignIn::APPS).to_h)
+        if wrong.any?
+          return redirect_to admin_assistant_path, status: :see_other, flash: { error: t("radiant_assistant.bad_apps", apps: wrong.join(", ")) }
+        end
+
         redirect_to admin_assistant_path, notice: t("radiant_assistant.saved"), status: :see_other
       end
     end

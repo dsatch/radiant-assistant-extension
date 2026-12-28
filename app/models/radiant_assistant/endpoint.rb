@@ -14,8 +14,9 @@ module RadiantAssistant
       return refuse(404, "Not found") unless RadiantAssistant.on?
       return refuse(403, "Connect over https") unless @request.ssl? || @request.local?
 
-      connection = Connection.for_token(@request.get_header("HTTP_AUTHORIZATION").to_s[/\ABearer +(\S+)\z/i, 1])
-      return refuse(401, "This connection isn't known, or has been removed", "www-authenticate" => "Bearer") unless connection
+      token = @request.get_header("HTTP_AUTHORIZATION").to_s[/\ABearer +(\S+)\z/i, 1]
+      connection = Connection.for_token(token, @request.base_url)
+      return refuse(401, "This connection isn't known, or has been removed", "www-authenticate" => challenge(token)) unless connection
       return refuse(405, "Use POST", "allow" => "POST") unless @request.post?
       return refuse(429, "Too many lookups. Try again in a minute", "retry-after" => "60") if too_many?(connection)
 
@@ -35,10 +36,14 @@ module RadiantAssistant
       end
     end
 
-    # Counted in the site's cache. A site without one has no limit.
-    def too_many?(connection)
-      key = "radiant_assistant/#{connection.id}/#{Time.current.to_i / 60}"
-      Rails.cache.increment(key, 1, expires_in: 2.minutes).to_i > PER_MINUTE
+    def too_many?(connection) = Limit.over?(connection.id, PER_MINUTE)
+
+    # Tells an app that can sign in where to start.
+    def challenge(token)
+      return "Bearer" unless SignIn.ready?
+
+      parts = { error: ("invalid_token" if token), scope: SignIn::SCOPE, resource_metadata: SignIn.information_address(@request.base_url) }
+      "Bearer #{parts.compact.map { |name, value| %(#{name}="#{value}") }.join(', ')}"
     end
 
     def refuse(status, message, headers = {})

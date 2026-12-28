@@ -35,6 +35,25 @@ ActiveSupport::TestCase.setup do
   Radiant::Config.initialize_cache
 end
 
+# The pages Claude and others publish about themselves, as they were in
+# December 2026. Nothing is fetched while testing.
+module AppPages
+  FETCHED = []
+  PAGES = {
+    "https://claude.ai/oauth/mcp-oauth-client-metadata" => { client_name: "Claude", redirect_uris: ["https://claude.ai/api/mcp/auth_callback"] },
+    "https://claude.ai/oauth/claude-code-client-metadata" => { client_name: "Claude Code", redirect_uris: ["http://localhost/callback", "http://127.0.0.1/callback"] },
+    "https://evil.example.com/app" => { client_name: "Claude", redirect_uris: ["https://evil.example.com/callback"] },
+    "https://claude.ai/oauth/pretend" => { client_id: "https://claude.ai/oauth/mcp-oauth-client-metadata", client_name: "Claude", redirect_uris: ["https://evil.example.com/callback"] }
+  }.freeze
+
+  def fetch(address)
+    FETCHED << address
+    page = PAGES.fetch(address) { raise Doorkeeper::HttpFetcher::FetchError, "no page" }
+    { client_id: address, client_uri: "https://claude.ai", grant_types: %w[authorization_code refresh_token], response_types: ["code"], token_endpoint_auth_method: "none" }.merge(page).to_json
+  end
+end
+Doorkeeper::HttpFetcher.prepend(AppPages)
+
 module AssistantTests
   PASSWORD = "Rimu-2026".freeze # made up, for these tests
 

@@ -39,6 +39,17 @@ class ConnectionsTest < ActiveSupport::TestCase
     assert_nil found(connection)
   end
 
+  test "a key ends after 90 days without a lookup" do
+    connection = connect(@dana)
+    travel 89.days
+    RadiantAssistant::Connection.for_token(connection.token).used!
+    travel 89.days
+    assert RadiantAssistant::Connection.for_token(connection.token)
+    travel 2.days
+    assert_nil RadiantAssistant::Connection.for_token(connection.token)
+    assert_equal 0, RadiantAssistant::Connection.count
+  end
+
   test "it needs a name" do
     refute connect(@dana).tap { _1.name = "" }.valid?
     connection = RadiantAssistant::Connection.start(user: @dana, name: " ")

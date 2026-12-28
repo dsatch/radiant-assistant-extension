@@ -51,6 +51,7 @@ PATH
   remote: .
   specs:
     radiant_assistant (1.0.0.pre)
+      doorkeeper (~> 6.0)
       mcp (~> 1.15)
       radiant
 
@@ -145,6 +146,8 @@ GEM
     crass (1.0.10)
     csv (3.4.0)
     date (3.7.1)
+    doorkeeper (6.0.0)
+      railties (>= 5)
     drb (2.3.2)
     erb (6.1.0)
     erubi (1.13.1)
@@ -395,6 +398,7 @@ CHECKSUMS
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
   csv (3.4.0) sha256=b5f6653536dc787c8c8b9fe10ca6b8b9d2a8382ff93ee147662b3a085c7a21b2
   date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
+  doorkeeper (6.0.0) sha256=78c2c5a6c842ee4773e024bb3a13bf68843ef9629d2781bb67d43c646c6125f7
   drb (2.3.2) sha256=14c535ddc25c0a3eebace5b61d30697bd55762d6accf53fa95bca18109e318ef
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9

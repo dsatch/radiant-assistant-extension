@@ -6,21 +6,39 @@ The site runs no AI itself and pays for none.
 
 This is for Radiant on Rails 8. The gem is `radiant_assistant`.
 
-**So far it works with AI programs that can be given a token, such as Claude Code.** Connecting from the Claude and ChatGPT apps, by signing in, isn't built yet.
+**Connecting by signing in is built, and hasn't yet been tried with the real Claude and ChatGPT apps.** The tests follow what Anthropic and OpenAI published in December 2026.
 
 ## Installing
 
     gem "radiant_assistant", github: "dsatch/radiant-assistant-extension", branch: "rails8"
 
-Then copy and run its migration. It's off to begin with.
+Then copy and run its migrations. It's off to begin with.
 
 ## Connecting
 
 1. An administrator opens **Settings → Assistant** and ticks **Let people connect their assistants**.
-2. Anybody with an admin login opens the same page, names a connection and presses **Connect**.
-3. The page shows an address and a token, once. For Claude Code, it also shows the command to run.
+2. Anybody with an admin login copies the address from the same page, and adds it in their AI app as a connector (Claude) or a custom MCP server (ChatGPT).
+3. The app sends them to the site, where they log in to Radiant and press **Allow**.
 
-A connection ends when it's removed on that page, when its owner's login is removed, or when their password changes. The site keeps only a digest of the token. Apart from on the computer the site runs on, connections need https.
+For Claude Code, run this and then type `/mcp`:
+
+    claude mcp add --transport http radiant https://example.org/admin/assistant/mcp
+
+Claude and ChatGPT connect from their own servers, so the site has to be on the internet, with https. If it's behind a firewall or a service that blocks automated visitors, let them reach `/admin/assistant/` and `/.well-known/`. OpenAI's help says custom servers are for ChatGPT's Business, Enterprise and Edu plans.
+
+**With a key instead.** For a program that can't sign in, name a connection under **Or connect with a key**. The page shows the key once. Anybody with the key can use the connection, so don't put one in an account that others share.
+
+A connection ends when it's removed on that page, when its owner's login is removed, when their password changes, or when it hasn't looked anything up for 90 days. Apart from on the computer the site runs on, connections need https.
+
+## How signing in works
+
+It's OAuth 2.1 as the Model Context Protocol uses it, by [Doorkeeper](https://github.com/doorkeeper-gem/doorkeeper).
+
+- **Only listed apps can ask.** An app is known by the address of a page its maker publishes about it (a client ID metadata document). An administrator lists the companies: claude.ai and chatgpt.com to begin with. No other address is ever fetched. The older way, where an app registers itself, isn't offered.
+- **The person is always asked**, even about an app they allowed before, on a page that can't be shown inside another website.
+- **A pass lasts an hour**, and works only for this site's assistant at the address it was made for. The app renews it. A renewal can be repeated until the new pass is first used, in case the reply didn't arrive, and is then finished.
+- **Only digests are kept** of keys, passes and codes, and they're filtered out of the site's log.
+- **A site has one Doorkeeper set-up.** If yours already uses Doorkeeper for something else, that's left alone and signing in isn't offered. Keys still work.
 
 ## What it can look up
 
@@ -92,4 +110,4 @@ The tests run the guide's examples and check the tags it names. They also fail w
 
 ## Acknowledgements
 
-Written by Dean Satchell. Uses the [MCP Ruby SDK](https://github.com/modelcontextprotocol/ruby-sdk).
+Written by Dean Satchell. Uses the [MCP Ruby SDK](https://github.com/modelcontextprotocol/ruby-sdk) and [Doorkeeper](https://github.com/doorkeeper-gem/doorkeeper).

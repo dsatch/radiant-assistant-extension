@@ -37,6 +37,23 @@ class AdminPageTest < ActionDispatch::IntegrationTest
     assert_select "#new_connection input[name=can_suggest]", 0, "nothing suggests yet"
   end
 
+  test "administrators choose which apps may sign in" do
+    turn_on
+    sign_in @admin
+    get "/admin/assistant"
+    assert_select "#setting_apps[value='claude.ai, chatgpt.com']"
+    assert_select "#sign_in pre", "http://www.example.com/admin/assistant/mcp"
+    patch "/admin/assistant", params: { settings: { "assistant.apps" => " https://Claude.ai/ claude.ai" } }
+    assert_equal ["claude.ai"], RadiantAssistant::SignIn.apps
+    ["localhost", "claude.ai/path", "*.ai", "127.0.0.1"].each do |wrong|
+      patch "/admin/assistant", params: { settings: { "assistant.apps" => "chatgpt.com, #{wrong}", "assistant.on?" => "0" } }
+      follow_redirect!
+      assert_select "#error", /#{Regexp.escape(wrong)} isn't a web address/
+      assert_equal ["claude.ai"], RadiantAssistant::SignIn.apps
+      assert RadiantAssistant.on?, "nothing's saved"
+    end
+  end
+
   test "the menu has it for everybody" do
     sign_in @dana
     get "/admin/assistant"

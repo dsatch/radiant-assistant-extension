@@ -1,0 +1,34 @@
+<% words = "radiant_assistant.approve" %>
+<% body_classes << "single_form" %>
+<% app = RadiantAssistant::SignIn::App.title(@pre_auth.client.application) %>
+<% from = URI.parse(@pre_auth.client.uid).host %>
+<% own_computer = Doorkeeper::OAuth::Helpers::URIChecker.loopback_uri?(URI.parse(@pre_auth.redirect_uri)) %>
+<% site = Radiant::Config["site.title"].presence || request.host %>
+<% @page_title = t("#{words}.title", app: app, site: site) %>
+<% hidden = { client_id: @pre_auth.client.uid, redirect_uri: @pre_auth.redirect_uri, state: @pre_auth.state, response_type: @pre_auth.response_type,
+              response_mode: @pre_auth.response_mode, scope: @pre_auth.scope, code_challenge: @pre_auth.code_challenge,
+              code_challenge_method: @pre_auth.code_challenge_method, resource: Array(@pre_auth.resource_indicators).first } %>
+
+<style>
+  #approve p { line-height: 1.5; margin: 0.8em 0; }
+  #approve form { display: inline-block; margin-right: 1em; }
+</style>
+
+<div id="single_form">
+  <div id="approve">
+    <h1><%= @page_title %></h1>
+    <p><%= t("#{words}.who", person: current_user.name, login: current_user.login) %></p>
+    <p><%= t("#{words}.can", app: app) %> <%= t("#{words}.#{RadiantAssistant.read_private_pages? ? 'private_too' : 'not_private'}") %></p>
+    <p><%= t("#{words}.cannot") %></p>
+    <p><%= t("#{words}.sent") %></p>
+    <p id="from"><%= t("#{words}.#{own_computer ? 'from_computer' : 'from'}", app: app, host: from) %></p>
+    <div class="buttons">
+      <% { post: "allow", delete: "refuse" }.each do |method, answer| %>
+        <%= form_tag oauth_authorization_path, method: method, id: answer, data: { turbo: false } do %>
+          <% hidden.each do |name, value| %><%= hidden_field_tag name, value, id: nil if value.present? %><% end %>
+          <%= submit_tag t("#{words}.#{answer}"), class: "button", name: nil, data: { disable_with: false } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

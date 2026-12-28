@@ -2,6 +2,7 @@ require "mcp"
 require "radiant_assistant/version"
 require "radiant_assistant/ability"
 require "radiant_assistant/contribution"
+require "radiant_assistant/sign_in"
 require "radiant_assistant/engine"
 
 # Lets an AI assistant look things up on a Radiant site. What it can do comes

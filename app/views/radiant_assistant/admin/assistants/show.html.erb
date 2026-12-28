@@ -44,16 +44,36 @@
           </label>
           <p class="hint"><%= t("#{words}.#{name}_hint") %></p>
         <% end %>
+        <% if RadiantAssistant::SignIn.ready? %>
+          <p>
+            <%= label_tag "setting_apps", t("#{words}.apps") %>
+            <%= text_field_tag "settings[#{RadiantAssistant::SignIn::APPS}]", RadiantAssistant::SignIn.apps.join(", "), id: "setting_apps", class: "textbox", size: 60, maxlength: 255 %>
+          </p>
+          <p class="hint"><%= t("#{words}.apps_hint") %></p>
+        <% end %>
         <p class="buttons"><%= form.submit t("#{words}.save"), class: "button" %></p>
       </fieldset>
     <% end %>
   <% end %>
 
   <% if on %>
+    <fieldset id="sign_in">
+      <legend><%= t("#{words}.connect") %></legend>
+      <% if RadiantAssistant::SignIn.ready? %>
+        <p><%= t("#{words}.connect_about") %></p>
+        <pre><%= assistant_endpoint_url %></pre>
+        <p><%= t("#{words}.connect_then") %></p>
+        <p class="hint"><%= t("#{words}.apps_allowed", apps: RadiantAssistant::SignIn.apps.join(", ").presence || t("#{words}.no_apps")) %></p>
+      <% else %>
+        <p><%= t("#{words}.no_sign_in") %></p>
+      <% end %>
+      <p class="hint"><%= t("#{words}.sent_to_ai") %></p>
+    </fieldset>
+
     <%= form_with url: admin_assistant_connections_path, id: "new_connection", data: { turbo: false } do |form| %>
       <fieldset>
-        <legend><%= t("#{words}.connect") %></legend>
-        <p><%= t("#{words}.connect_about") %></p>
+        <legend><%= t("#{words}.key") %></legend>
+        <p><%= t("#{words}.key_about") %></p>
         <p>
           <%= label_tag :name, t("#{words}.name") %>
           <%= text_field_tag :name, nil, class: "textbox", size: 40, maxlength: 60, required: true, placeholder: t("#{words}.name_example") %>
@@ -61,7 +81,6 @@
         <% if RadiantAssistant.suggestions? %>
           <label class="tick"><%= check_box_tag :can_suggest, "1", false %> <%= t("#{words}.can_suggest") %></label>
         <% end %>
-        <p class="hint"><%= t("#{words}.sent_to_ai") %></p>
         <p class="buttons"><%= form.submit t("#{words}.connect_button"), class: "button" %></p>
       </fieldset>
     <% end %>
@@ -70,6 +89,7 @@
   <% end %>
 
   <h2><%= t(current_user.admin? ? "#{words}.connections" : "#{words}.your_connections") %></h2>
+  <p class="hint"><%= t("#{words}.unused") %></p>
   <% if @connections.empty? %>
     <p class="empty"><%= t("#{words}.no_connections") %></p>
   <% else %>
@@ -77,7 +97,7 @@
       <table class="index" id="connections">
         <thead>
           <tr>
-            <th><%= t("#{words}.name_heading") %></th><th><%= t("#{words}.person") %></th><th><%= t("#{words}.permission") %></th>
+            <th><%= t("#{words}.name_heading") %></th><th><%= t("#{words}.person") %></th><th><%= t("#{words}.how") %></th><th><%= t("#{words}.permission") %></th>
             <th><%= t("#{words}.last_used") %></th><th><%= t("modify") %></th>
           </tr>
         </thead>
@@ -86,6 +106,7 @@
             <tr id="connection_<%= connection.id %>">
               <td class="name"><%= connection.name %></td>
               <td><%= connection.user.name %></td>
+              <td><%= t("#{words}.#{connection.signed_in? ? 'by_signing_in' : 'by_key'}") %></td>
               <td><%= t(connection.can_suggest? ? "#{words}.look_up_and_suggest" : "#{words}.look_up_only") %></td>
               <td><%= connection.last_used_at ? l(connection.last_used_at.in_time_zone, format: "%-d %b %Y, %H:%M") : t("#{words}.never") %></td>
               <td><%= button_to t("remove"), admin_assistant_connection_path(connection), method: :delete,
