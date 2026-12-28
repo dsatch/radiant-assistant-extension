@@ -268,7 +268,13 @@ Radiant itself has no forms that send email. The Mailer extension adds them: the
 ## Showing something only to people who are signed in, or to members
 <!-- also: private login logged hide restrict reader group password protect -->
 
-Radiant itself doesn't have visitors who sign in. The Reader extension adds them, with groups, and pages that only some groups can open. Look at its tags, such as `r:if_reader`, and at the membership manual if the site has the membership manager. Tags only change what a page shows. For something private, limit the page itself.
+Radiant itself doesn't have visitors who sign in. The Reader extension adds them, with groups, and pages that only some groups can open. Look at its tags, such as `r:if_reader`, and at the membership manual if the site has the membership manager. Tags only change what a page shows. For something private, limit the page itself:
+
+1. An administrator makes a group under **Readers**, **Groups**, **New Group**, and adds the people to it.
+2. On the page's edit screen, press **Open** under **Access**, beside **Published On**. Access is there only once the site has a group.
+3. Tick the group, press **Set access**, then save the page.
+
+The page then says **Restricted**. Visitors are asked to sign in, and pages below it are limited too. To open it again, untick the group and save.
 
 ## Hiding a note in a page
 <!-- also: comment reminder invisible -->

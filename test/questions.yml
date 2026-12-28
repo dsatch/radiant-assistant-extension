@@ -201,8 +201,8 @@
 - ask: How do I show something only to members?
   also: "Hide a paragraph from people who aren't logged in"
   section: Showing something only to people who are signed in, or to members
-  has: [Reader extension, limit the page itself]
-  answer: With the Reader extension's tags. For something private, limit the page itself.
+  has: [Reader extension, limit the page itself, Access, Set access]
+  answer: With the Reader extension's tags. For something private, limit the page itself, with Access on its edit screen.
   wrong: Use the Hidden status, or admin logins.
 - ask: I changed a page but the site still shows the old one
   also: "I saved but nothing is different on the website"
