@@ -1,12 +1,12 @@
 # Assistant
 
-A Radiant CMS extension that lets people connect the AI assistant they already use to their site. The assistant can look things up on the site and answer questions, such as "How do I show this only to members?" or "Which pages still use the old layout?" It can't change anything.
+A Radiant CMS extension that lets people connect the AI assistant they already use to their site. The assistant can look things up on the site and answer questions, such as "How do I show this only to members?" or "Which pages still use the old layout?" It can't change the site. With the Drafts extension, and only if it's allowed to, it can suggest changes for a person to approve.
 
 The site runs no AI itself and pays for none.
 
 This is for Radiant on Rails 8. The gem is `radiant_assistant`.
 
-**Further testing will take place before this is ready for general use.** So far, Claude has answered questions about a made-up site through a connection made with a key. Signing in from the Claude app hasn't been tested all the way through, and ChatGPT hasn't been tested at all.
+**Further testing will take place before this is ready for general use.** So far, Claude has answered questions about a made-up site through a connection made with a key. Signing in from the Claude app hasn't been tested all the way through, and ChatGPT hasn't been tested at all. Suggesting has been tried only with test programs, not with a real assistant.
 
 ## Installing
 
@@ -56,6 +56,12 @@ It's OAuth 2.1 as the Model Context Protocol uses it, by [Doorkeeper](https://gi
 
 What it looks up is sent to the company that runs the assistant.
 
+## Suggesting changes
+
+An extension can let assistants suggest changes. Drafts (`radiant_drafts`) does, for pages. Suggestions wait there until a person approves them, and no ability approves, publishes or deletes.
+
+It's off to begin with. An administrator ticks **Let assistants suggest changes**, which is shown once there's an extension for it. Then each person allows it for their own connection: with the box on the page where they press **Allow**, or under **Connections**. Nobody can allow it for somebody else, but an administrator can stop anybody's.
+
 ## What it isn't told
 
 - Readers, orders, payments, messages, registrations and forum posts. No lookup reads them.
@@ -89,7 +95,7 @@ An extension's `docs/manual.md`, or its `README.md`, is searched without doing a
       end
     end
 
-- **An ability is a lookup or a suggestion.** There's no kind that approves, publishes or deletes. `assistant.suggestion` takes the same options, and is only for connections whose owner ticked **Let it suggest changes**. That box appears once an extension adds a suggestion. None does yet.
+- **An ability is a lookup or a suggestion.** There's no kind that approves, publishes or deletes. `assistant.suggestion` takes the same options, and is only for connections allowed to suggest, on a site that allows it. A lookup about suggestions, such as how they're going, takes `suggesting: true` and is offered to the same ones.
 - **`records:`** takes the input and returns what the record of lookups should say was looked up. Leave out people's own words.
 - **`safe_settings`** shows values to administrators. Give `roles: []` for everybody with an admin login.
 - **`RadiantAssistant::TagCheck.problems(text)`** checks tags anywhere, and **`RadiantAssistant::PageText.version(page)`** changes whenever what's written on a page does.

@@ -7,7 +7,7 @@ module RadiantAssistant
     include Radiant::Extension
 
     extension_name "Assistant"
-    description    "Lets your own AI assistant look things up on this site and answer questions. It can't change anything."
+    description    "Lets your own AI assistant look things up on this site and answer questions. It can't change the site."
     version        RadiantAssistant::VERSION
     url            "https://github.com/dsatch/radiant-assistant-extension"
 
@@ -39,7 +39,7 @@ module RadiantAssistant
 
         scope "admin", module: "radiant_assistant/admin", as: "admin" do
           resource :assistant, only: %i[show update]
-          resources :assistant_connections, only: %i[create destroy], path: "assistant/connections", controller: "connections"
+          resources :assistant_connections, only: %i[create update destroy], path: "assistant/connections", controller: "connections"
         end
       end
     end

@@ -114,6 +114,30 @@ class SignInTest < ActionDispatch::IntegrationTest
     assert_select "#connections td", "Signing in"
   end
 
+  test "an app may suggest only if the box is ticked, each time it's allowed" do
+    log_in
+    get "/admin/assistant/authorize", params: request_params
+    assert_select "[name=can_suggest]", 0
+    fields = css_select("#allow input[type=hidden]").to_h { [_1["name"], _1["value"]] }
+    post "/admin/assistant/authorize", params: fields.merge(can_suggest: "1")
+    refute RadiantAssistant::Connection.sole.can_suggest?, "the site doesn't allow it"
+
+    RadiantAssistant.add("Trial") { |assistant| assistant.suggestion("suggest_tree", title: "Suggest", description: "") { "done" } }
+    RadiantAssistant::Settings.save(RadiantAssistant::SUGGEST => "1")
+    get "/admin/assistant/authorize", params: request_params
+    assert_select "#allow input[type=checkbox][name=can_suggest]:not([checked])"
+    assert_select "#refuse [name=can_suggest]", 0
+    assert_select "#approve", /can't change the site/
+    post "/admin/assistant/authorize", params: fields.merge(can_suggest: "1")
+    assert RadiantAssistant::Connection.sole.can_suggest?
+    get "/admin/assistant/authorize", params: request_params
+    assert_select "#allow input[name=can_suggest][checked]"
+    post "/admin/assistant/authorize", params: fields
+    refute RadiantAssistant::Connection.sole.can_suggest?
+  ensure
+    RadiantAssistant.contributions.delete("Trial")
+  end
+
   test "saying no" do
     log_in
     delete "/admin/assistant/authorize", params: request_params

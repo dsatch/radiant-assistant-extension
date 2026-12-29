@@ -16,7 +16,7 @@
 
 <div class="assistant">
   <h1><%= t("#{words}.title") %></h1>
-  <p><%= t("#{words}.about") %></p>
+  <p><%= t("#{words}.about") %> <%= t("#{words}.#{RadiantAssistant.suggestions? ? 'suggests' : 'cannot_change'}") %></p>
 
   <% if @made %>
     <fieldset class="made" id="made">
@@ -35,7 +35,9 @@
     <%= form_with url: admin_assistant_path, method: :patch, id: "assistant_settings" do |form| %>
       <fieldset>
         <legend><%= t("#{words}.settings") %></legend>
-        <% { RadiantAssistant::ON => on, RadiantAssistant::READ_PRIVATE_PAGES => RadiantAssistant.read_private_pages? }.each do |key, value| %>
+        <% { RadiantAssistant::ON => on, RadiantAssistant::READ_PRIVATE_PAGES => RadiantAssistant.read_private_pages?,
+             RadiantAssistant::SUGGEST => !!Radiant::Config[RadiantAssistant::SUGGEST] }.each do |key, value| %>
+          <% next if key == RadiantAssistant::SUGGEST && !RadiantAssistant.suggestions_possible? %>
           <% name = key.delete_prefix("assistant.").delete_suffix("?") %>
           <label class="tick">
             <%= hidden_field_tag "settings[#{key}]", "0", id: nil %>
@@ -80,6 +82,7 @@
         </p>
         <% if RadiantAssistant.suggestions? %>
           <label class="tick"><%= check_box_tag :can_suggest, "1", false %> <%= t("#{words}.can_suggest") %></label>
+          <p class="hint"><%= t("#{words}.can_suggest_hint") %></p>
         <% end %>
         <p class="buttons"><%= form.submit t("#{words}.connect_button"), class: "button" %></p>
       </fieldset>
@@ -107,7 +110,13 @@
               <td class="name"><%= connection.name %></td>
               <td><%= connection.user.name %></td>
               <td><%= t("#{words}.#{connection.signed_in? ? 'by_signing_in' : 'by_key'}") %></td>
-              <td><%= t(connection.can_suggest? ? "#{words}.look_up_and_suggest" : "#{words}.look_up_only") %></td>
+              <td>
+                <% suggests = connection.can_suggest? && RadiantAssistant.suggestions? %>
+                <%= t(suggests ? "#{words}.look_up_and_suggest" : "#{words}.look_up_only") %>
+                <% if suggests || (RadiantAssistant.suggestions? && connection.user_id == current_user.id) %>
+                  <%= button_to t("#{words}.#{suggests ? 'stop_suggesting' : 'let_suggest'}"), admin_assistant_connection_path(connection), method: :patch, params: { can_suggest: suggests ? "0" : "1" } %>
+                <% end %>
+              </td>
               <td><%= connection.last_used_at ? l(connection.last_used_at.in_time_zone, format: "%-d %b %Y, %H:%M") : t("#{words}.never") %></td>
               <td><%= button_to t("remove"), admin_assistant_connection_path(connection), method: :delete,
                         form: { data: { turbo_confirm: t("#{words}.remove_confirm", name: connection.name) } } %></td>

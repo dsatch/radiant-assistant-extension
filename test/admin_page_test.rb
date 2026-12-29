@@ -108,4 +108,39 @@ class AdminPageTest < ActionDispatch::IntegrationTest
     delete "/admin/assistant/connections/#{theirs.id}"
     assert_equal [admins], RadiantAssistant::Connection.all.to_a
   end
+
+  test "suggesting is chosen for the site, then by each person for their own connection" do
+    RadiantAssistant.add("Trial") { |assistant| assistant.suggestion("suggest_tree", title: "Suggest", description: "") { "done" } }
+    turn_on
+    theirs = connect(@dana)
+    sign_in @dana
+    get "/admin/assistant"
+    assert_select "[name=can_suggest]", 0
+    patch "/admin/assistant/connections/#{theirs.id}", params: { can_suggest: "1" }
+    assert_response :forbidden
+
+    sign_in @admin
+    get "/admin/assistant"
+    assert_select "#setting_suggest:not([checked])"
+    patch "/admin/assistant", params: { settings: { "assistant.suggest?" => "1" } }
+    assert RadiantAssistant.suggestions?
+    patch "/admin/assistant/connections/#{theirs.id}", params: { can_suggest: "1" }
+    assert_response :forbidden, "not for somebody else"
+
+    sign_in @dana
+    get "/admin/assistant"
+    assert_select "#new_connection input[name=can_suggest]:not([checked])"
+    patch "/admin/assistant/connections/#{theirs.id}", params: { can_suggest: "1" }
+    assert theirs.reload.can_suggest?
+    post "/admin/assistant/connections", params: { name: "Laptop", can_suggest: "1" }
+    assert RadiantAssistant::Connection.last.can_suggest?
+    patch "/admin/assistant/connections/#{connect(@admin).id}", params: { can_suggest: "0" }
+    assert_response :not_found
+
+    sign_in @admin
+    patch "/admin/assistant/connections/#{theirs.id}", params: { can_suggest: "0" }
+    refute theirs.reload.can_suggest?, "an administrator can stop anybody's"
+  ensure
+    RadiantAssistant.contributions.delete("Trial")
+  end
 end

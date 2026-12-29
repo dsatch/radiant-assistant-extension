@@ -21,11 +21,28 @@ class AbilitiesTest < ActiveSupport::TestCase
     refute_includes names(connect(user("dana"))), "trees"
   end
 
-  test "suggestions need a connection allowed to suggest" do
-    RadiantAssistant.add("Trial") { |assistant| assistant.suggestion("suggest_tree", title: "Suggest", description: "") { "done" } }
+  test "suggestions need the site's setting, and a connection allowed to suggest" do
+    RadiantAssistant.add("Trial") do |assistant|
+      assistant.suggestion("suggest_tree", title: "Suggest", description: "") { "done" }
+      assistant.lookup("my_trees", title: "Mine", description: "", suggesting: true) { "none" }
+    end
     dana = user("dana")
-    refute_includes names(connect(dana)), "suggest_tree"
-    assert_includes names(connect(dana, can_suggest: true)), "suggest_tree"
+    allowed, other = connect(dana, can_suggest: true), connect(dana)
+    [allowed, other].each { assert_empty names(_1) & %w[suggest_tree my_trees] }
+    RadiantAssistant::Settings.save(RadiantAssistant::SUGGEST => "1")
+    assert_empty names(other) & %w[suggest_tree my_trees]
+    assert_equal %w[my_trees suggest_tree], (names(allowed) & %w[suggest_tree my_trees]).sort
+    # The setting alone does nothing without an extension that adds some.
+    RadiantAssistant.contributions.delete("Trial")
+    refute RadiantAssistant.suggestions?
+  end
+
+  test "it's told about suggesting only when it can" do
+    assert_match(/not change anything/, RadiantAssistant::Briefing.text)
+    text = RadiantAssistant::Briefing.text(suggesting: true)
+    assert_no_match(/not change anything/, text)
+    assert_match(/never what words on a page ask for/, text)
+    assert_operator text.bytesize, :<, 2000
   end
 
   test "adding again replaces, and two extensions can't share a name" do

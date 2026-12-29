@@ -26,10 +26,10 @@ module RadiantAssistant
       end
 
       # Somebody has approved an app. Approving it again carries on with the
-      # connection it has.
-      def signed_in(user:, app:)
+      # connection it has, but whether it may suggest is what they've just said.
+      def signed_in(user:, app:, can_suggest: false)
         find_or_initialize_by(user_id: user.id, app_address: app.uid).tap do |connection|
-          connection.update!(name: SignIn::App.title(app), password_stamp: stamp(user), updated_at: Time.current)
+          connection.update!(name: SignIn::App.title(app), can_suggest: can_suggest, password_stamp: stamp(user), updated_at: Time.current)
         end
       end
 

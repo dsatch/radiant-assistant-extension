@@ -20,14 +20,15 @@ module RadiantAssistant
     private
 
     def server
-      ::MCP::Server.new(name: "radiant", title: title, version: VERSION, instructions: Briefing.text, tools: tools,
+      ::MCP::Server.new(name: "radiant", title: title, version: VERSION, instructions: Briefing.text(suggesting: abilities.any?(&:suggestion?)), tools: tools,
         capabilities: { tools: {} })
     end
 
+    def abilities = (@abilities ||= RadiantAssistant.abilities_for(@connection))
     def title = [::Radiant::Config["site.title"].presence, "Radiant"].compact.join(" - ")
 
     def tools
-      RadiantAssistant.abilities_for(@connection).map do |ability|
+      abilities.map do |ability|
         run = method(:run)
         ::MCP::Tool.define(
           name: ability.name, title: ability.title, description: ability.description,

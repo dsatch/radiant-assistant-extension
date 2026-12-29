@@ -37,7 +37,8 @@ module RadiantAssistant
       end
 
       def after_successful_authorization(context)
-        Connection.signed_in(user: current_user, app: pre_auth.client.application)
+        Connection.signed_in(user: current_user, app: pre_auth.client.application,
+                             can_suggest: RadiantAssistant.suggestions? && params[:can_suggest] == "1")
         super
       end
     end

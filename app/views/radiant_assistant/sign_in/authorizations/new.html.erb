@@ -19,13 +19,16 @@
     <h1><%= @page_title %></h1>
     <p><%= t("#{words}.who", person: current_user.name, login: current_user.login) %></p>
     <p><%= t("#{words}.can", app: app) %> <%= t("#{words}.#{RadiantAssistant.read_private_pages? ? 'private_too' : 'not_private'}") %></p>
-    <p><%= t("#{words}.cannot") %></p>
+    <p><%= t("#{words}.#{RadiantAssistant.suggestions? ? 'cannot_unless' : 'cannot'}", app: app) %></p>
     <p><%= t("#{words}.sent") %></p>
     <p id="from"><%= t("#{words}.#{own_computer ? 'from_computer' : 'from'}", app: app, host: from) %></p>
     <div class="buttons">
       <% { post: "allow", delete: "refuse" }.each do |method, answer| %>
         <%= form_tag oauth_authorization_path, method: method, id: answer, data: { turbo: false } do %>
           <% hidden.each do |name, value| %><%= hidden_field_tag name, value, id: nil if value.present? %><% end %>
+          <% if method == :post && RadiantAssistant.suggestions? %>
+            <p><label><%= check_box_tag :can_suggest, "1", !!RadiantAssistant::Connection.find_by(user_id: current_user.id, app_address: @pre_auth.client.uid)&.can_suggest? %> <%= t("radiant_assistant.can_suggest") %></label></p>
+          <% end %>
           <%= submit_tag t("#{words}.#{answer}"), class: "button", name: nil, data: { disable_with: false } %>
         <% end %>
       <% end %>

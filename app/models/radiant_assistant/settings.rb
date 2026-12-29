@@ -1,9 +1,10 @@
 module RadiantAssistant
-  # The assistant's settings. The first two are off to begin with.
+  # The assistant's settings. The first three are off to begin with.
   module Settings
     NOTES = {
       ON => "Lets people with an admin login connect their own AI assistant to the site",
-      READ_PRIVATE_PAGES => "Lets assistants read unpublished pages, and pages limited to groups of readers"
+      READ_PRIVATE_PAGES => "Lets assistants read unpublished pages, and pages limited to groups of readers",
+      SUGGEST => "Lets assistants suggest changes, for a person to approve"
     }.freeze
 
     module_function

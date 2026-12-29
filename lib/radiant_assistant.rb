@@ -27,6 +27,7 @@ module RadiantAssistant
 
   ON = "assistant.on?"
   READ_PRIVATE_PAGES = "assistant.read_private_pages?"
+  SUGGEST = "assistant.suggest?"
 
   class << self
     # Adds an extension's part, in place of what it added before: Rails runs
@@ -46,10 +47,13 @@ module RadiantAssistant
 
     # What a connection may use, for the person whose it is.
     def abilities_for(connection)
-      abilities.select { |ability| ability.for?(connection.user) && (ability.lookup? || connection.can_suggest?) }
+      abilities.select { |ability| ability.for?(connection.user) && (!ability.suggesting? || (suggestions? && connection.can_suggest?)) }
     end
 
-    def suggestions? = abilities.any?(&:suggestion?)
+    # Whether an extension has added any, and whether an administrator allows
+    # them. Each person then allows it for their own connection.
+    def suggestions_possible? = abilities.any?(&:suggestion?)
+    def suggestions? = suggestions_possible? && !!::Radiant::Config[SUGGEST]
 
     def on? = !!::Radiant::Config[ON]
     def read_private_pages? = !!::Radiant::Config[READ_PRIVATE_PAGES]
