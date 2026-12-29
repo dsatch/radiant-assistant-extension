@@ -6,7 +6,7 @@ The site runs no AI itself and pays for none.
 
 This is for Radiant on Rails 8. The gem is `radiant_assistant`.
 
-**Further testing will take place before this is ready for general use.** So far, Claude has answered questions about a made-up site through a connection made with a key. Signing in from the Claude app hasn't been tested all the way through, and ChatGPT hasn't been tested at all. Suggesting has been tried only with test programs, not with a real assistant.
+**Further testing will take place before this is ready for general use.** So far, Claude has answered questions about a made-up site through a connection made with a key. Signing in from the Claude app hasn't been tested all the way through, and ChatGPT hasn't been tested at all. Claude has also suggested changes on the made-up site, over the same kind of connection. It ignored a note planted on a page to mislead it, but that was one try, and another assistant or another note could turn out differently.
 
 ## Installing
 
